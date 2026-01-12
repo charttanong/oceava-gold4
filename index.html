@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index - Oceava</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: {
+                            // ปรับพื้นหลังเป็นน้ำเงินเข้มลึก (Deep Royal Navy)
+                            dark: '#020b16',
+                            card: 'rgba(10, 25, 41, 0.7)',
+                            // ปรับสี Accent หลักเป็นสีทอง (Gold)
+                            accent: '#d4af37',
+                            // เพิ่มเฉดสีทองเพิ่มเติม
+                            gold: {
+                                100: '#f9f1d8',
+                                300: '#e6cf8b',
+                                500: '#d4af37',
+                                700: '#997b1e',
+                            }
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], // ใช้ Inter เป็นหลักเหมือนเดิม
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Reset */
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            /* เปลี่ยนพื้นหลังเป็นน้ำเงินเข้ม */
+            background-color: #020b16;
+            color: white;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            /* บังคับใช้ฟอนต์เดิม */
+        }
+
+        /* --- GOLD TEXT EFFECT --- */
+        /* คลาสสำหรับทำตัวอักษรสีทองแบบไล่เฉด */
+        .text-gold-gradient {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #d69424);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0px 2px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* HERO SECTION (Globe Area) */
+        #hero-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #bg-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            /* ปรับ Gradient ให้เป็นโทนน้ำเงินเข้ม */
+            background: radial-gradient(circle at 50% 50%, #0a1f35 0%, #020b16 90%);
+            z-index: -1;
+        }
+
+        #globe-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            outline: none;
+        }
+
+        /* UI OVERLAY */
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .top-nav {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            pointer-events: auto;
+        }
+
+        /* Main Center Layout */
+        .main-center-layout {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: top;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            padding-top: 5rem;
+        }
+
+        /* Title Area */
+        .title-area {
+            text-align: center;
+            margin-bottom: 1rem;
+            pointer-events: auto;
+            z-index: 20;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Interaction Row */
+        .interaction-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 2rem;
+            height: 80%;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .interaction-row {
+                flex-direction: column-reverse;
+                justify-content: flex-end;
+                padding-bottom: 6rem;
+                gap: 1rem;
+            }
+
+            .info-panel {
+                width: 100% !important;
+                transform: translateX(0) !important;
+                opacity: 1 !important;
+                margin-bottom: 10px;
+            }
+
+            .right-ui-stack {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+
+            .visual-panel {
+                display: none;
+            }
+
+            .nav-sidebar {
+                flex-direction: row !important;
+                padding-right: 0 !important;
+            }
+
+            .title-area h1 {
+                font-size: 2.5rem !important;
+            }
+        }
+
+        .nav-link {
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #d4af37;
+            /* Gold hover */
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: #d4af37;
+            /* Gold underline */
+            transition: 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            width: 300px;
+            background: rgba(10, 25, 41, 0.65);
+            /* Darker blue bg */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            /* Gold border hint */
+            border-radius: 16px;
+            padding: 1.5rem;
+            pointer-events: auto;
+            transform: translateX(-20px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-panel.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Right UI Stack */
+        .right-ui-stack {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: 1rem;
+            pointer-events: none;
+        }
+
+        /* Visual Panel - default (desktop) */
+        .visual-panel {
+            width: 220px;
+            height: 260px;
+            background: rgba(10, 25, 41, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 16px;
+            padding: 0.5rem;
+            pointer-events: auto;
+            transform: translateX(20px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 📱 Mobile behavior */
+        @media (max-width: 768px) {
+            .visual-panel {
+                position: fixed;
+                bottom: 16px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 32px);
+                max-width: 360px;
+                height: 200px;
+
+                z-index: 50;
+            }
+        }
+
+
+        .visual-panel.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Nav Sidebar */
+        .nav-sidebar {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            padding-right: 0.5rem;
+        }
+
+        .nav-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-icon:hover,
+        .nav-icon.active {
+            border-color: #d4af37;
+            /* Gold */
+            color: #d4af37;
+            /* Gold */
+            transform: scale(1.1);
+            background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .nav-icon::before {
+            content: attr(data-label);
+            position: absolute;
+            right: 65px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #d4af37;
+            /* Gold Text */
+        }
+
+        @media (max-width: 768px) {
+            .nav-icon::before {
+                right: auto;
+                bottom: 60px;
+            }
+        }
+
+        .nav-icon:hover::before {
+            opacity: 1;
+            right: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-icon:hover::before {
+                right: auto;
+                bottom: 55px;
+            }
+        }
+
+        /* Content Section */
+        #content-section {
+            background: #020b16;
+            /* Dark Navy */
+            position: relative;
+            z-index: 20;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s;
+        }
+
+        .section-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            /* Gold Border */
+            transform: translateY(-3px);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+
+            /* แก้ไข: เปลี่ยนจากสีดำ #000 เป็นการไล่เฉดสีน้ำเงินน้ำทะเล */
+            background: radial-gradient(circle, #0f4b6e 0%, #020b16 100%);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: monospace;
+            color: #d4af37;
+            letter-spacing: 2px;
+            transition: opacity 1s;
+        }
+    </style>
+
+    <style>
+        .process-card {
+            position: relative;
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.4s ease;
+        }
+
+        .process-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 30px 60px rgba(212, 175, 55, 0.15);
+            /* Gold Shadow */
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        .process-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            color: #d4af37;
+            /* Gold */
+        }
+
+        .process-card p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-top: 0.5rem;
+        }
+
+        .step-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4af37, #f9f1d8);
+            /* Gold Gradient */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- MOBILE RESPONSIVE TWEAKS --- */
+        @media (max-width: 768px) {
+            .main-center-layout {
+                justify-content: space-between !important;
+                padding-top: 4rem;
+                padding-bottom: 2rem;
+            }
+
+            .interaction-row {
+                flex-direction: column-reverse;
+                justify-content: flex-end;
+                padding-bottom: 0 !important;
+                gap: 1rem;
+                height: auto !important;
+                width: 100%;
+            }
+
+            .info-panel {
+                width: 100% !important;
+                transform: translateX(0) !important;
+                opacity: 1 !important;
+                margin-bottom: 0px;
+            }
+
+            .right-ui-stack {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 0px;
+            }
+
+
+            .nav-sidebar {
+                flex-direction: row !important;
+                padding-right: 0 !important;
+                justify-content: center;
+            }
+
+            .title-area {
+                margin-top: 0;
+            }
+
+            .title-area h1 {
+                font-size: 2.5rem !important;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="loader">
+        <img src="logo.png" alt="Loading..." class="w-48 md:w-64 h-auto animate-pulse">
+    </div>
+
+    <div class="relative w-full min-h-screen overflow-hidden">
+
+        <video id="video1" autoplay muted playsinline preload="auto"
+            class="absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-[4000ms] ease-in-out opacity-100">
+            <source src="fish.mp4" type="video/mp4">
+        </video>
+
+        <video id="video2" muted playsinline preload="auto"
+            class="absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-[4000ms] ease-in-out opacity-0">
+            <source src="fish2.mp4" type="video/mp4">
+        </video>
+
+        <div class="absolute inset-0 bg-black/40 bg-gradient-to-b from-black/40 via-transparent to-ocean-dark z-0">
+        </div>
+
+        <nav class="relative z-50 w-full" data-aos="fade-down">
+            <div
+                class="grid grid-cols-2 md:grid-cols-3 items-center px-6 md:px-12 lg:px-16 py-4 md:py-6 max-w-7xl mx-auto">
+
+
+                <div class="flex items-center drop-shadow-md justify-start">
+                    <img class="h-20 md:h-24 w-auto drop-shadow-lg transition-all duration-300" src="logo.png"
+                        alt="Logo" />
+                </div>
+
+                <div class="hidden md:flex justify-center space-x-10
+         whitespace-nowrap
+         text-sm lg:text-base
+         font-semibold tracking-widest uppercase
+         text-white/90 drop-shadow-md">
+                    <a href="index.html" class="hover:text-ocean-accent transition">Home</a>
+                    <a href="about.html" class="hover:text-ocean-accent transition">About Us</a>
+                    <a href="products.html" class="hover:text-ocean-accent transition">Products</a>
+                    <a href="team.html" class="hover:text-ocean-accent transition">Our Team</a>
+                    <a href="news.html" class="hover:text-ocean-accent transition">News</a>
+                </div>
+
+
+                <div class="hidden md:flex justify-end">
+                    <a href="contact.html"
+                        class="bg-ocean-accent text-ocean-dark px-8 py-3 text-sm font-bold uppercase tracking-wider hover:bg-white transition shadow-lg cursor-pointer">
+                        Contact Us
+                    </a>
+                </div>
+
+
+                <button id="mobile-menu-btn" class="md:hidden text-white text-2xl focus:outline-none justify-self-end">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+            </div>
+
+            <div id="mobile-menu"
+                class="hidden md:hidden absolute top-full left-0 w-full bg-[#020b16]/50 backdrop-blur-md border-t border-white/10 shadow-2xl transition-all duration-300 origin-top z-50">
+                <div class="flex flex-col p-6 space-y-4 text-center">
+                    <a href="index.html"
+                        class="text-white hover:text-ocean-accent font-bold uppercase tracking-wider text-sm py-2 border-b border-white/5">Home</a>
+                    <a href="about.html"
+                        class="text-white hover:text-ocean-accent font-bold uppercase tracking-wider text-sm py-2 border-b border-white/5">About
+                        Us</a>
+                    <a href="products.html"
+                        class="text-white hover:text-ocean-accent font-bold uppercase tracking-wider text-sm py-2 border-b border-white/5">Products</a>
+                    <a href="team.html"
+                        class="text-white hover:text-ocean-accent font-bold uppercase tracking-wider text-sm py-2 border-b border-white/5">Our
+                        Team</a>
+                    <a href="news.html"
+                        class="text-white hover:text-ocean-accent font-bold uppercase tracking-wider text-sm py-2 border-b border-white/5">News</a>
+
+                    <a href="contact.html"
+                        class="bg-ocean-accent text-ocean-dark px-6 py-3 mt-4 text-sm font-bold uppercase tracking-wider hover:bg-white transition shadow-lg inline-block w-full rounded">
+                        Contact Us
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+
+        <div class="relative z-10 flex flex-col items-center justify-center h-[calc(100vh-100px)] text-center px-4">
+            <p class="text-xs md:text-sm font-bold tracking-[0.3em] uppercase mb-4 text-ocean-accent drop-shadow-md"
+                data-aos="fade-up" data-aos-delay="200">
+                Premium Tuna Logistic
+            </p>
+            <h1 class="text-5xl md:text-7xl lg:text-9xl font-medium tracking-widest uppercase mb-6 drop-shadow-lg font-sans text-gold-gradient"
+                data-aos="zoom-in" data-aos-duration="1500">
+                Oceava
+            </h1>
+            <p class="max-w-2xl text-sm md:text-base text-gray-200 mb-10 leading-relaxed font-light drop-shadow-md"
+                data-aos="fade-up" data-aos-delay="400">
+                Experience the pinnacle of marine excellence. We bridge the gap between the world's finest tuna
+                fisheries
+                and your table, ensuring unmatched freshness and quality.
+            </p>
+            <a href="#"
+                class="border border-white/80 backdrop-blur-sm px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-ocean-dark hover:border-white transition duration-300 shadow-lg text-white"
+                data-aos="fade-up" data-aos-delay="600">
+                View Detail
+            </a>
+        </div>
+
+        <div class="absolute bottom-10 right-10 z-10 hidden md:block text-[10px] tracking-widest font-mono text-ocean-accent drop-shadow-md"
+            data-aos="fade-left" data-aos-delay="1000">
+            24.5467° N, 81.7950° W
+        </div>
+        <!-- 
+        <div class="absolute bottom-10 left-1/2 -translate-x-[60%] z-10 flex flex-col items-center opacity-80 drop-shadow-md"
+            data-aos="fade-up" data-aos-delay="1200">
+
+            <div
+                class="text-[10px] uppercase tracking-[0.3em] mb-2 rotate-[-90deg] origin-center w-32 text-center text-ocean-accent">
+                Premium Quality
+            </div>
+            <div class="w-[1px] h-12 bg-white/70 mt-12"></div>
+        </div>
+        -->
+
+    </div>
+
+    <section class="bg-ocean-dark relative z-20 -mt-20 pt-20 pb-12 px-6">
+        <div
+            class="absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-transparent to-ocean-dark -mt-40 pointer-events-none">
+        </div>
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-12 lg:gap-24 mt-10">
+            <div class="w-full lg:w-5/12" data-aos="fade-right">
+                <p class="text-ocean-accent text-xs font-bold tracking-[0.25em] uppercase mb-4">Key Advantages</p>
+                <h2
+                    class="text-3xl md:text-4xl lg:text-5xl font-sans font-bold uppercase leading-tight text-gold-gradient">
+                    Why Our Tuna Supply Chain Leads the Industry
+                </h2>
+                <div class="flex gap-2 mt-8">
+                    <div class="w-8 h-[2px] bg-ocean-accent"></div>
+                    <div class="w-8 h-[2px] bg-ocean-accent/40"></div>
+                    <div class="w-8 h-[2px] bg-ocean-accent/20"></div>
+                </div>
+            </div>
+            <div class="w-full lg:w-7/12" data-aos="fade-left" data-aos-delay="200">
+                <ul class="space-y-10">
+                    <li class="relative pl-8 text-gray-300 text-sm md:text-base leading-relaxed">
+                        <span class="absolute left-0 top-0 text-ocean-accent text-xl leading-none">•</span>
+                        <strong class="text-white">Global Certifications:</strong> GMP, HACCP, ISO 22000 certificated
+                        plus a Catch Certificate and COA certificate ensuring sustainable and safe sourcing from origin
+                        to destination.
+                    </li>
+                    <li class="relative pl-8 text-gray-300 text-sm md:text-base leading-relaxed">
+                        <span class="absolute left-0 top-0 text-ocean-accent text-xl leading-none">•</span>
+                        <strong class="text-white">Expert Selection:</strong> Our grading specialists inspect every
+                        catch to ensure only premiem-grade quality reaches our clients.
+                    </li>
+                    <li class="relative pl-8 text-gray-300 text-sm md:text-base leading-relaxed">
+                        <span class="absolute left-0 top-0 text-ocean-accent text-xl leading-none">•</span>
+                        <strong class="text-white">Advanced Logistics:</strong> State-of-the-art cold chain technology
+                        maintains -60°C throughout transit to preserve peak freshness.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="relative py-16 md:py-20 px-6 bg-ocean-dark">
+        <div class="max-w-7xl mx-auto">
+
+            <div class="text-center mb-12 md:mb-16" data-aos="fade-up">
+                <p class="text-ocean-accent text-xs font-bold tracking-[0.25em] uppercase mb-4">
+                    About Us
+                </p>
+                <h2 class="text-3xl md:text-5xl font-sans font-bold uppercase text-gold-gradient">
+                    OCEAVA – Trusted Tuna Import Specialist
+                </h2>
+                <div class="w-16 h-[2px] bg-ocean-accent mx-auto mt-6"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16 md:mb-20">
+
+                <div data-aos="fade-right">
+                    <h3 class="text-2xl font-semibold text-white mb-4">
+                        Who We Are
+                    </h3>
+                    <p class="text-gray-300 leading-relaxed mb-4">
+                        <strong class="text-ocean-accent">OCEAVA</strong> is a Thailand-based tuna import company
+                        <strong class="text-white">driven by a commitment to quality</strong> in the international
+                        seafood
+                        industry.
+                        We specialize in sourcing premium-grade tuna directly from the pristine waters of
+                        <strong class="text-white">Indonesia</strong>.
+                    </p>
+                    <p class="text-gray-300 leading-relaxed">
+                        Our operations cover the entire supply chain — from origin sourcing and quality inspection
+                        to cold chain logistics, customs clearance, and delivery to processing facilities across
+                        Thailand.
+                    </p>
+                </div>
+
+                <div class="relative h-80 overflow-hidden rounded-xl border border-white/10" data-aos="fade-left">
+                    <img src="https://images.unsplash.com/photo-1566177229701-8895c29b9c68?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?q=80&w=2070&auto=format&fit=crop"
+                        alt="OCEAVA Warehouse"
+                        class="w-full h-full object-cover hover:scale-110 transition duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                </div>
+
+            </div>
+
+            <div class="mb-16 md:mb-20">
+                <h3 class="text-2xl font-semibold text-white text-center mb-10" data-aos="fade-up">
+                    International Standards & Certifications
+                </h3>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+
+                    <div class="border border-white/10 rounded-xl p-6 hover:border-ocean-accent/50 transition"
+                        data-aos="flip-up" data-aos-delay="0">
+                        <h4 class="text-ocean-accent font-semibold mb-2">HACCP</h4>
+                        <p class="text-gray-400 text-sm">Food Safety Management</p>
+                    </div>
+
+                    <div class="border border-white/10 rounded-xl p-6 hover:border-ocean-accent/50 transition"
+                        data-aos="flip-up" data-aos-delay="100">
+                        <h4 class="text-ocean-accent font-semibold mb-2">GMP</h4>
+                        <p class="text-gray-400 text-sm">Good Manufacturing Practice</p>
+                    </div>
+
+                    <div class="border border-white/10 rounded-xl p-6 hover:border-ocean-accent/50 transition"
+                        data-aos="flip-up" data-aos-delay="200">
+                        <h4 class="text-ocean-accent font-semibold mb-2">ISO 22000</h4>
+                        <p class="text-gray-400 text-sm">Food Safety Management System</p>
+                    </div>
+
+                    <div class="border border-white/10 rounded-xl p-6 hover:border-ocean-accent/50 transition"
+                        data-aos="flip-up" data-aos-delay="300">
+                        <h4 class="text-ocean-accent font-semibold mb-2">COA</h4>
+                        <p class="text-gray-400 text-sm">Certificate of Analysis</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16 md:mb-20">
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-8 hover:border-ocean-accent/30 transition"
+                    data-aos="fade-up" data-aos-delay="0">
+                    <h3 class="text-xl font-semibold text-ocean-accent mb-4">Our Mission</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        To deliver high-quality tuna products to the Thai market with transparency,
+                        safety, and efficiency — ensuring every shipment meets international standards
+                        and customer expectations.
+                    </p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-8 hover:border-ocean-accent/30 transition"
+                    data-aos="fade-up" data-aos-delay="200">
+                    <h3 class="text-xl font-semibold text-ocean-accent mb-4">Quality Commitment</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        We maintain strict quality control at every stage of the supply chain,
+                        supported by certified processes, real-time temperature monitoring,
+                        and professional inspection teams.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="relative h-72 overflow-hidden rounded-xl group" data-aos="zoom-in" data-aos-delay="0">
+                    <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?q=80&w=2070&auto=format&fit=crop"
+                        alt="OCEAVA Team"
+                        class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/40"></div>
+                    <span
+                        class="absolute bottom-4 left-4 text-white text-sm uppercase tracking-widest border-l-2 border-ocean-accent pl-2">
+                        Professional Team
+                    </span>
+                </div>
+
+                <div class="relative h-72 overflow-hidden rounded-xl group" data-aos="zoom-in" data-aos-delay="150">
+                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2070&auto=format&fit=crop"
+                        alt="Cold Storage Warehouse"
+                        class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/40"></div>
+                    <span
+                        class="absolute bottom-4 left-4 text-white text-sm uppercase tracking-widest border-l-2 border-ocean-accent pl-2">
+                        Cold Storage Warehouse
+                    </span>
+                </div>
+
+                <div class="relative h-72 overflow-hidden rounded-xl group" data-aos="zoom-in" data-aos-delay="300">
+                    <img src="https://images.unsplash.com/photo-1565793298595-6a879b1d9492?q=80&w=2070&auto=format&fit=crop"
+                        alt="Refrigerated Truck"
+                        class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/40"></div>
+                    <span
+                        class="absolute bottom-4 left-4 text-white text-sm uppercase tracking-widest border-l-2 border-ocean-accent pl-2">
+                        Refrigerated Logistics
+                    </span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="stats" class="max-w-7xl mx-auto mb-12 md:mb-16 px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="section-card p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="0">
+                <div class="text-4xl font-sans font-bold text-white mb-2 stat-number" data-target="03">0
+                </div>
+                <div class="text-sm text-ocean-accent uppercase tracking-widest">Key Adventages</div>
+            </div>
+            <div class="section-card p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="100">
+                <div class="text-4xl font-sans font-bold text-white mb-2 stat-number" data-target="10">0</div>
+                <div class="text-sm text-ocean-accent uppercase tracking-widest">Products</div>
+            </div>
+            <div class="section-card p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="text-4xl font-sans font-bold text-white mb-2 stat-number" data-target="24">0</div>
+                <div class="text-sm text-ocean-accent uppercase tracking-widest">Hours of Cold Chain Monitoring</div>
+            </div>
+            <div class="section-card p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="text-4xl font-sans font-bold text-white mb-2 stat-number" data-target="365">0</div>
+                <div class="text-sm text-ocean-accent uppercase tracking-widest">Days of Quality Control</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="max-w-7xl mx-auto py-16 px-6">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+            <div class="w-full md:w-2/3" data-aos="fade-right">
+                <p class="text-ocean-accent text-xs font-bold tracking-[0.25em] uppercase mb-2">What We Do</p>
+                <h3 class="text-3xl md:text-4xl font-sans font-bold text-white mb-4">Comprehensive Solutions</h3>
+                <p class="text-gray-400 font-light leading-relaxed">
+                    End-to-end tuna importation and logistics services, ensuring quality from the ocean to your
+                    factory.
+                </p>
+            </div>
+            <div class="mt-6 md:mt-0 w-full md:w-auto text-left md:text-right" data-aos="fade-left">
+                <a href="news.html"
+                    class="text-ocean-accent hover:text-white transition text-sm uppercase tracking-wider border-b border-ocean-accent pb-1">
+                    View Our Articles
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="section-card p-0 rounded-xl group hover:-translate-y-2 transition duration-300 overflow-hidden flex flex-col h-full"
+                data-aos="fade-up" data-aos-delay="0">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="b_tuna1.jpg" alt="Fresh Tuna"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean-dark/90 to-transparent"></div>
+                    <div
+                        class="absolute bottom-4 left-4 w-10 h-10 rounded-full bg-ocean-accent flex items-center justify-center text-black shadow-lg">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <h4 class="text-xl font-sans text-white mb-2">Tuna Import</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4 flex-1">
+                        Direct sourcing from Indonesia's seas. Rigorous QC and documentation.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="section-card p-0 rounded-xl group hover:-translate-y-2 transition duration-300 overflow-hidden flex flex-col h-full"
+                data-aos="fade-up" data-aos-delay="150">
+                <div class="h-48 overflow-hidden relative">
+
+                    <img src="https://images.unsplash.com/photo-1485575301924-6891ef935dcd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?q=80&w=1974&auto=format&fit=crop"
+                        alt="Cold Chain Logistics"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean-dark/90 to-transparent"></div>
+                    <div
+                        class="absolute bottom-4 left-4 w-10 h-10 rounded-full bg-ocean-accent flex items-center justify-center text-black shadow-lg">
+                        <i class="fas fa-snowflake"></i>
+                    </div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <h4 class="text-xl font-sans text-white mb-2">Cold Chain</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4 flex-1">
+                        Reefer trucks and cold storage with real-time temperature monitoring.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="section-card p-0 rounded-xl group hover:-translate-y-2 transition duration-300 overflow-hidden flex flex-col h-full"
+                data-aos="fade-up" data-aos-delay="300">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=2070&auto=format&fit=crop"
+                        alt="Customs Documents"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean-dark/90 to-transparent"></div>
+                    <div
+                        class="absolute bottom-4 left-4 w-10 h-10 rounded-full bg-ocean-accent flex items-center justify-center text-black shadow-lg">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <h4 class="text-xl font-sans text-white mb-2">Customs</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4 flex-1">
+                        Handling FDA, Fisheries Dept. compliance, and import permits seamlessly.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="section-card p-0 rounded-xl group hover:-translate-y-2 transition duration-300 overflow-hidden flex flex-col h-full"
+                data-aos="fade-up" data-aos-delay="450">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1724597500306-a4cbb7d1324e?q=80&w=1106&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?q=80&w=2006&auto=format&fit=crop"
+                        alt="Cargo Ship"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean-dark/90 to-transparent"></div>
+                    <div
+                        class="absolute bottom-4 left-4 w-10 h-10 rounded-full bg-ocean-accent flex items-center justify-center text-black shadow-lg">
+                        <i class="fas fa-ship"></i>
+                    </div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <h4 class="text-xl font-sans text-white mb-2">Freight</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4 flex-1">
+                        Optimized Sea and Air freight solutions for cost and speed.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+
+    <div id="hero-section">
+        <div id="bg-gradient"></div>
+        <canvas id="globe-canvas" class="relative translate-y-10"></canvas>
+
+        <div id="ui-overlay">
+
+
+            <div class="main-center-layout">
+
+                <div class="title-area" data-aos="fade-down" data-aos-delay="500">
+                    <div
+                        class="flex items-center justify-center gap-3 text-white text-xl font-sans font-bold tracking-wider mb-2">
+                        <i class="fas fa-globe text-ocean-accent"></i> Global Network
+                    </div>
+                    <h1 class="text-3xl md:text-5xl font-sans leading-[1.4] pb-1 text-gold-gradient mb-2">
+
+                        Sourcing <span class="text-white">Origins</span></h1>
+
+                </div>
+
+                <div class="interaction-row  md:-mt-30" data-aos="fade-up" data-aos-delay="800">
+                    <div class="info-panel" id="infoPanel">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="h-px w-8 bg-ocean-accent"></span>
+                            <span class="text-xs text-ocean-accent uppercase tracking-widest">Selected
+                                Tuna</span>
+                        </div>
+
+                        <h2 class="text-3xl font-sans text-white mb-2 leading-none" id="fishTitle">Loading...</h2>
+                        <p class="text-sm text-gray-300 font-light leading-relaxed mb-6" id="fishDesc">
+                            Select a tuna around the world to view live data.
+                        </p>
+
+                        <div class="flex gap-3 mt-auto">
+                            <a id="detailBtn" href="#"
+                                class="flex-1 py-3 rounded border border-white/20 hover:bg-white/10 text-xs uppercase tracking-wider transition text-center">
+                                Details
+                            </a>
+
+                            <a href="contact.html"
+                                class="flex-1 py-3 rounded bg-ocean-accent text-black hover:bg-white text-xs uppercase tracking-wider font-bold transition text-center">
+                                Order
+                            </a>
+
+                        </div>
+                    </div>
+
+                    <div class="right-ui-stack">
+
+                        <div class="visual-panel" id="visualPanel">
+                            <div class="relative w-full h-full rounded-lg overflow-hidden border border-white/5 group">
+                                <img id="fishImg"
+                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                    src="" alt="Fish">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                            </div>
+                        </div>
+
+                        <div class="nav-sidebar" id="navContainer">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="content-section" class="py-5 md:py-5 px-4 md:px-12">
+
+
+
+
+        <section id="journey"
+            class="relative py-5 md:py-5 px-6 bg-[#030d17] overflow-hidden rounded-xl border border-white/5">
+
+            <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+                <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-accent/10 rounded-full blur-[100px]"></div>
+                <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-900/10 rounded-full blur-[80px]"></div>
+                <div class="absolute inset-0 opacity-10"
+                    style="background-image: radial-gradient(rgba(212, 175, 55, 0.2) 1px, transparent 1px); background-size: 40px 40px;">
+                </div>
+            </div>
+
+            <div class="relative z-10 max-w-5xl mx-auto">
+
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-ocean-accent/30 bg-ocean-accent/10 text-ocean-accent text-xs font-bold tracking-widest uppercase mb-6">
+                        <span class="relative flex h-2 w-2">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ocean-accent opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-ocean-accent"></span>
+                        </span>
+                        Quality Assurance
+                    </div>
+                    <h2 class="text-3xl md:text-5xl font-sans font-bold text-white mb-4">From Ocean to Table</h2>
+                    <p class="text-gray-400 font-light">
+                        Every catch is processed, preserved, and delivered with compromising precision.
+                    </p>
+                </div>
+
+                <div class="bg-ocean-card/80 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+                    data-aos="zoom-in-up" data-aos-delay="300">
+
+                    <div
+                        class="bg-white/5 px-8 py-4 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-ocean-accent">
+                                <i class="fas fa-snowflake"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Standard</p>
+                                <p class="text-white font-mono font-bold text-lg">Super Frozen Technology</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase tracking-wider text-right">Method</p>
+                                <p class="text-white font-semibold">Deep Freezing</p>
+                            </div>
+                            <i class="fas fa-temperature-low text-gray-500"></i>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Guarantee</p>
+                                <p class="text-white font-semibold">100% Freshness</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3">
+
+                        <div class="lg:col-span-2 p-8 border-r border-white/5">
+                            <div class="flex flex-col md:flex-row justify-between items-start mb-8 gap-4">
+                                <div>
+                                    <p class="text-gray-400 text-sm mb-1">Preservation Technology</p>
+                                    <h4 class="text-2xl text-white font-bold flex items-center gap-3">
+                                        Industrial Cold Chain
+                                        <span
+                                            class="px-2 py-0.5 rounded text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 uppercase tracking-wide">
+                                            Certified
+                                        </span>
+                                    </h4>
+                                    <p class="text-ocean-accent text-sm mt-1 break-words">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Maintaining cellular structure integrity
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="relative pl-4 border-l border-white/10 space-y-8">
+                                <div class="relative">
+                                    <div
+                                        class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-ocean-accent shadow-[0_0_10px_#d4af37]">
+                                    </div>
+                                    <p class="text-white text-sm font-semibold">Catch & Bleed</p>
+                                    <p class="text-gray-500 text-xs">Immediate Ike Jime process at sea</p>
+                                </div>
+                                <div class="relative">
+                                    <div
+                                        class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-ocean-accent shadow-[0_0_10px_#d4af37]">
+                                    </div>
+                                    <p class="text-white text-sm font-semibold">Rapid Cooling</p>
+                                    <p class="text-gray-500 text-xs">Temperature reduction within 4 hours</p>
+                                </div>
+                                <div class="relative">
+                                    <div
+                                        class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-ocean-accent shadow-[0_0_10px_#d4af37]">
+                                    </div>
+                                    <p class="text-white text-sm font-semibold">Flash Freezing (-60°C)</p>
+                                    <p class="text-gray-500 text-xs">Locking in color, texture, and taste</p>
+                                </div>
+                                <div class="relative">
+                                    <div
+                                        class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-ocean-accent shadow-[0_0_10px_#d4af37]">
+                                    </div>
+                                    <p class="text-white text-sm font-semibold">Controlled Transport</p>
+                                    <p class="text-gray-500 text-xs">Unbroken cold chain until delivery</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-8 bg-black/20 flex flex-col justify-center">
+                            <p
+                                class="text-xs text-ocean-accent font-bold uppercase tracking-widest mb-6 border-b border-white/10 pb-2">
+                                <i class="fas fa-thermometer-three-quarters mr-2"></i>Storage Standard
+                            </p>
+
+                            <div class="text-center mb-8">
+                                <div
+                                    class="relative inline-flex items-center justify-center w-32 h-32 rounded-full border-4 border-ocean-accent/30 mb-4">
+                                    <div
+                                        class="absolute inset-0 rounded-full border-4 border-ocean-accent border-t-transparent animate-spin duration-[3000ms]">
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-3xl font-mono font-bold text-white">-60.0</span>
+                                        <span class="text-sm text-gray-400 block">°C</span>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="inline-block px-3 py-1 bg-green-900/30 border border-green-500/30 rounded text-green-400 text-xs font-bold uppercase">
+                                    Optimal Temp
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="flex justify-between text-xs border-b border-white/5 pb-2">
+                                    <span class="text-gray-400">Tech</span>
+                                    <span class="text-white font-mono">Cryogenic</span>
+                                </div>
+                                <div class="flex justify-between text-xs border-b border-white/5 pb-2">
+                                    <span class="text-gray-400">Consistency</span>
+                                    <span class="text-white">Strict Control</span>
+                                </div>
+                                <div class="flex justify-between text-xs pb-2">
+                                    <span class="text-gray-400">Bacteria</span>
+                                    <span class="text-white font-mono">0% Growth</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-8 mt-12 opacity-50 grayscale hover:grayscale-0 transition duration-500"
+                    data-aos="fade-up" data-aos-delay="500">
+                    <div
+                        class="text-white text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2">
+                        <i class="fas fa-globe-asia text-ocean-accent"></i> Indonesian Source
+                    </div>
+                    <div
+                        class="text-white text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2">
+                        <i class="fas fa-check-double text-ocean-accent"></i> COA Certified
+                    </div>
+                    <div
+                        class="text-white text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2">
+                        <i class="fas fa-snowflake text-ocean-accent"></i> Super Frozen
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+
+
+
+
+        <section class="relative h-auto py-16 md:py-20 overflow-hidden bg-[#020b16]">
+
+            <canvas id="bgCanvas" class="absolute inset-0 z-0"></canvas>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-6 h-full flex flex-col justify-center">
+
+                <div class="text-center mb-16" data-aos="fade-down">
+                    <h2
+                        class="text-3xl md:text-4xl font-sans font-bold text-white mb-4 uppercase tracking-wider text-gold-gradient">
+                        Import Process Flow
+                    </h2>
+                    <p class="text-blue-200 font-light text-base md:text-lg">
+                        Rigorous quality control at every step, from upstream sources to your factory.
+                    </p>
+                    <div class="w-24 h-1 bg-ocean-accent mx-auto mt-6 rounded-full"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+                    <div class="process-card !p-0 overflow-hidden group flex flex-col h-auto md:h-full bg-white/5 border border-white/10 backdrop-blur-sm rounded-2xl hover:border-ocean-accent/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)]"
+                        data-aos="fade-up" data-aos-delay="0">
+                        <div class="relative h-48 shrink-0 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=800&auto=format&fit=crop"
+                                alt="Fishing Port"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#020b16] to-transparent opacity-80">
+                            </div>
+                            <div
+                                class="absolute top-4 right-4 w-12 h-12 rounded-full bg-ocean-accent/20 backdrop-blur-md border border-ocean-accent flex items-center justify-center">
+                                <span class="text-white font-bold text-lg font-mono">01</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 relative flex flex-col">
+                            <h3 class="text-xl font-bold text-ocean-accent mb-3 uppercase tracking-wide">Strategic
+                                Sourcing</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                Select fisheries that have received world class certification in Indonesia.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="process-card !p-0 overflow-hidden group flex flex-col h-auto md:h-full bg-white/5 border border-white/10 backdrop-blur-sm rounded-2xl hover:border-ocean-accent/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)]"
+                        data-aos="fade-up" data-aos-delay="150">
+                        <div class="relative h-48 shrink-0 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop"
+                                alt="Quality Control"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#020b16] to-transparent opacity-80">
+                            </div>
+                            <div
+                                class="absolute top-4 right-4 w-12 h-12 rounded-full bg-ocean-accent/20 backdrop-blur-md border border-ocean-accent flex items-center justify-center">
+                                <span class="text-white font-bold text-lg font-mono">02</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 relative flex flex-col">
+                            <h3 class="text-xl font-bold text-ocean-accent mb-3 uppercase tracking-wide">Quality
+                                Inspection</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                Expert teams inspect freshness, texture, and safety standards before loading onto
+                                containers.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="process-card !p-0 overflow-hidden group flex flex-col h-auto md:h-full bg-white/5 border border-white/10 backdrop-blur-sm rounded-2xl hover:border-ocean-accent/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)]"
+                        data-aos="fade-up" data-aos-delay="300">
+                        <div class="relative h-48 shrink-0 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=800&auto=format&fit=crop"
+                                alt="Cold Chain Logistics"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#020b16] to-transparent opacity-80">
+                            </div>
+                            <div
+                                class="absolute top-4 right-4 w-12 h-12 rounded-full bg-ocean-accent/20 backdrop-blur-md border border-ocean-accent flex items-center justify-center">
+                                <span class="text-white font-bold text-lg font-mono">03</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 relative flex flex-col">
+                            <h3 class="text-xl font-bold text-ocean-accent mb-3 uppercase tracking-wide">Cold Chain
+                                Logistics</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                Transported via advanced cold chain systems maintaining temperatures between -20°C to
+                                -60°C.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="process-card !p-0 overflow-hidden group flex flex-col h-auto md:h-full bg-white/5 border border-white/10 backdrop-blur-sm rounded-2xl hover:border-ocean-accent/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)]"
+                        data-aos="fade-up" data-aos-delay="450">
+                        <div class="relative h-48 shrink-0 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1565891741441-64926e441838?q=80&w=800&auto=format&fit=crop"
+                                alt="Factory Delivery"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#020b16] to-transparent opacity-80">
+                            </div>
+                            <div
+                                class="absolute top-4 right-4 w-12 h-12 rounded-full bg-ocean-accent/20 backdrop-blur-md border border-ocean-accent flex items-center justify-center">
+                                <span class="text-white font-bold text-lg font-mono">04</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 relative flex flex-col">
+                            <h3 class="text-xl font-bold text-ocean-accent mb-3 uppercase tracking-wide">Factory
+                                Delivery</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                Delivered directly to your facility with complete documentation, ready for immediate
+                                production.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <section class="py-16 md:py-20 px-6 bg-[#010912] border-t border-white/5">
+            <div class="max-w-7xl mx-auto text-center" data-aos="fade-up">
+                <p class="text-ocean-accent text-xs font-bold tracking-[0.25em] uppercase mb-4">
+                    Partnership
+                </p>
+                <h2 class="text-3xl md:text-5xl font-sans font-bold uppercase text-gold-gradient">What Our Partners Say
+                </h2>
+                <div class="w-16 h-[2px] bg-ocean-accent mx-auto mt-6 mb-16"></div>
+            </div>
+
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                <div class="bg-ocean-card border border-white/5 p-8 rounded-xl shadow-lg hover:scale-[1.03] transition duration-300"
+                    data-aos="fade-up" data-aos-delay="0">
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        “The Bluefin we received was impeccable. Freshness and texture were perfect for our Omakase
+                        menu.
+                        The delivery arrived exactly as scheduled.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <img src="https://i.pravatar.cc/80?img=12" class="w-12 h-12 rounded-full" />
+                        <div>
+                            <p class="text-white font-semibold">Sarah Mitchell</p>
+                            <p class="text-gray-400 text-xs tracking-wider uppercase">Executive Chef</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ocean-card border border-white/5 p-8 rounded-xl shadow-lg hover:scale-[1.03] transition duration-300"
+                    data-aos="fade-up" data-aos-delay="150">
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        “Reliable delivery and consistent quality. OCEAVA has become our primary supplier for premium
+                        tuna.
+                        Their transparency sets them apart.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <img src="https://i.pravatar.cc/80?img=32" class="w-12 h-12 rounded-full" />
+                        <div>
+                            <p class="text-white font-semibold">James Carter</p>
+                            <p class="text-gray-400 text-xs tracking-wider uppercase">Restaurant Owner</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ocean-card border border-white/5 p-8 rounded-xl shadow-lg hover:scale-[1.03] transition duration-300"
+                    data-aos="fade-up" data-aos-delay="300">
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        “Their cold chain transparency gives us confidence. We know exactly where our fish comes from
+                        and it passes our strict QC every time.”
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <img src="https://i.pravatar.cc/80?img=5" class="w-12 h-12 rounded-full" />
+                        <div>
+                            <p class="text-white font-semibold">Lena Strauss</p>
+                            <p class="text-gray-400 text-xs tracking-wider uppercase">Procurement Manager</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="py-16 md:py-20 px-6 bg-ocean-dark border-t border-white/5">
+            <div class="max-w-7xl mx-auto text-center" data-aos="fade-up">
+                <p class="text-ocean-accent text-xs font-bold tracking-[0.25em] uppercase mb-4">
+                    Our Team
+                </p>
+                <h2 class="text-3xl md:text-5xl font-sans font-bold uppercase text-gold-gradient">Meet The Experts</h2>
+                <div class="w-16 h-[2px] bg-ocean-accent mx-auto mt-6 mb-16"></div>
+            </div>
+
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                <div class="group relative bg-white/5 border border-white/10 rounded-2xl p-8 hover:border-ocean-accent/50 transition duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.1)] flex flex-col items-center text-center"
+                    data-aos="fade-up" data-aos-delay="0">
+
+                    <div class="relative w-32 h-32 mb-6">
+                        <div
+                            class="absolute inset-0 bg-ocean-accent rounded-full blur-md opacity-0 group-hover:opacity-30 transition duration-500">
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=500"
+                            class="relative w-full h-full rounded-full object-cover border-2 border-white/10 group-hover:border-ocean-accent transition duration-300"
+                            alt="Alex Morgan" />
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white uppercase tracking-widest mb-1">Alex Morgan</h3>
+                    <p class="text-ocean-accent text-xs tracking-[0.25em] uppercase mb-4">Sourcing Director</p>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6 flex-1">
+                        15 years of experience establishing partnerships with Japanese fisheries and sustainable farms.
+                    </p>
+
+                    <div class="w-full mt-auto space-y-4">
+                        <div class="flex justify-center gap-4 text-gray-500">
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fab fa-linkedin"></i></a>
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fab fa-twitter"></i></a>
+                        </div>
+                        <a href="mailto:alex@oceanhorizons.com?subject=Inquiry for Alex Morgan"
+                            class="block w-full py-3 rounded-lg border border-ocean-accent/30 bg-ocean-accent/5 text-ocean-accent text-xs font-bold uppercase tracking-widest hover:bg-ocean-accent hover:text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.4)] transition duration-300">
+                            Contact Alex
+                        </a>
+                    </div>
+                </div>
+
+                <div class="group relative bg-white/5 border border-white/10 rounded-2xl p-8 hover:border-ocean-accent/50 transition duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.1)] flex flex-col items-center text-center"
+                    data-aos="fade-up" data-aos-delay="150">
+
+                    <div class="relative w-32 h-32 mb-6">
+                        <div
+                            class="absolute inset-0 bg-ocean-accent rounded-full blur-md opacity-0 group-hover:opacity-30 transition duration-500">
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=500"
+                            class="relative w-full h-full rounded-full object-cover border-2 border-white/10 group-hover:border-ocean-accent transition duration-300"
+                            alt="Mia Thompson" />
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white uppercase tracking-widest mb-1">Mia Thompson</h3>
+                    <p class="text-ocean-accent text-xs tracking-[0.25em] uppercase mb-4">Quality Assurance Lead</p>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6 flex-1">
+                        Specialized in food safety standards, HACCP compliance, and freshness grading.
+                    </p>
+
+                    <div class="w-full mt-auto space-y-4">
+                        <div class="flex justify-center gap-4 text-gray-500">
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fas fa-envelope"></i></a>
+                        </div>
+                        <a href="mailto:mia@oceanhorizons.com?subject=Inquiry for Mia Thompson"
+                            class="block w-full py-3 rounded-lg border border-ocean-accent/30 bg-ocean-accent/5 text-ocean-accent text-xs font-bold uppercase tracking-widest hover:bg-ocean-accent hover:text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.4)] transition duration-300">
+                            Contact Mia
+                        </a>
+                    </div>
+                </div>
+
+                <div class="group relative bg-white/5 border border-white/10 rounded-2xl p-8 hover:border-ocean-accent/50 transition duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.1)] flex flex-col items-center text-center"
+                    data-aos="fade-up" data-aos-delay="300">
+
+                    <div class="relative w-32 h-32 mb-6">
+                        <div
+                            class="absolute inset-0 bg-ocean-accent rounded-full blur-md opacity-0 group-hover:opacity-30 transition duration-500">
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=500"
+                            class="relative w-full h-full rounded-full object-cover border-2 border-white/10 group-hover:border-ocean-accent transition duration-300"
+                            alt="Ethan Wells" />
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white uppercase tracking-widest mb-1">Ethan Wells</h3>
+                    <p class="text-ocean-accent text-xs tracking-[0.25em] uppercase mb-4">Logistics Manager</p>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6 flex-1">
+                        Expert in international cold chain management, freight optimization, and customs clearance.
+                    </p>
+
+                    <div class="w-full mt-auto space-y-4">
+                        <div class="flex justify-center gap-4 text-gray-500">
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fab fa-linkedin"></i></a>
+                            <a href="#" class="hover:text-ocean-accent transition"><i class="fas fa-envelope"></i></a>
+                        </div>
+                        <a href="mailto:ethan@oceanhorizons.com?subject=Inquiry for Ethan Wells"
+                            class="block w-full py-3 rounded-lg border border-ocean-accent/30 bg-ocean-accent/5 text-ocean-accent text-xs font-bold uppercase tracking-widest hover:bg-ocean-accent hover:text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.4)] transition duration-300">
+                            Contact Ethan
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="py-16 md:py-20 px-6 bg-[#010912]">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+
+                <div class="w-full md:w-1/3" data-aos="fade-right">
+                    <h2 class="text-3xl md:text-4xl font-sans font-bold uppercase text-white leading-tight mb-6">
+                        Get in <br> <span class="text-gold-gradient">Touch</span>
+                    </h2>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-8">
+                        Connect with OCEAVA for reliable tuna import solutions, cold chain logistics,
+                        and professional customs clearance services in Thailand.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+
+                        <a href="contact.html"
+                            class="border border-white/30 text-center text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:border-ocean-accent hover:text-ocean-accent transition">
+                            Contact Us
+                        </a>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <div class="bg-ocean-card p-8 border border-white/5 hover:border-ocean-accent/30 transition duration-300"
+                        data-aos="fade-up" data-aos-delay="0">
+                        <div class="text-ocean-accent mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M9 20l-5.447-2.724A2 2 0 013 15.382V6.618a2 2 0 011.553-1.948L9 3m0 17l6-3m-6 3V3m6 14l5.447-2.724A2 2 0 0021 15.382V6.618a2 2 0 00-1.553-1.948L15 3m0 14V3" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white uppercase tracking-wider mb-2">
+                            Company Location
+                        </h3>
+                        <p class="text-gray-400 text-sm mb-4">
+                            Our headquarters and cold storage facilities are located in Thailand,
+                            supporting nationwide distribution.
+                        </p>
+                        <a href="javascript:void(0)" onclick="openMapModal()"
+                            class="text-ocean-accent text-xs uppercase tracking-widest border-b border-ocean-accent pb-1 hover:text-white transition">
+                            View on Map
+                        </a>
+
+                    </div>
+
+                    <div class="bg-ocean-card p-8 border border-white/5 hover:border-ocean-accent/30 transition duration-300"
+                        data-aos="fade-up" data-aos-delay="200">
+                        <div class="text-ocean-accent mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-18 8h18a2 2 0 002-2V8a2 2 0 00-2-2H3a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white uppercase tracking-wider mb-2">
+                            Stay Updated
+                        </h3>
+                        <p class="text-gray-400 text-sm mb-4">
+                            Subscribe to receive updates on tuna market insights,
+                            logistics news, and company announcements.
+                        </p>
+
+                        <form class="flex flex-col sm:flex-row gap-2">
+                            <input type="email" placeholder="Your email address"
+                                class="w-full bg-transparent border border-white/20 px-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-ocean-accent">
+                            <button type="submit"
+                                class="bg-ocean-accent text-ocean-dark px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-white transition">
+                                Subscribe
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <footer class="bg-[#010912] pt-16 pb-8 px-6 border-t border-white/10 text-sm">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+
+                    <div class="md:col-span-1" data-aos="fade-up">
+                        <div class="text-2xl font-bold leading-tight text-white mb-6">
+                            Oceava
+                        </div>
+                        <p class="text-gray-500 mb-6 leading-relaxed">
+                            Thailand-based tuna import company with over Years of experience in the international
+                            seafood industry.
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white transition"><svg class="w-5 h-5"
+                                    fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+                                </svg></a>
+                            <a href="#" class="text-gray-400 hover:text-white transition"><svg class="w-5 h-5"
+                                    fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                </svg></a>
+                        </div>
+                    </div>
+
+                    <div data-aos="fade-up" data-aos-delay="100">
+                        <h4 class="text-white font-bold uppercase tracking-widest mb-6">Company</h4>
+                        <ul class="space-y-4 text-gray-400">
+                            <li><a href="#" class="hover:text-ocean-accent transition">About Us</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">Our Team</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">Careers</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">Press & Media</a></li>
+                        </ul>
+                    </div>
+
+                    <div data-aos="fade-up" data-aos-delay="200">
+                        <h4 class="text-white font-bold uppercase tracking-widest mb-6">Support</h4>
+                        <ul class="space-y-4 text-gray-400">
+                            <li><a href="#" class="hover:text-ocean-accent transition">Contact Us</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">FAQ</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">Privacy Policy</a></li>
+                            <li><a href="#" class="hover:text-ocean-accent transition">Terms of Service</a></li>
+                        </ul>
+                    </div>
+
+                    <div data-aos="fade-up" data-aos-delay="300">
+                        <h4 class="text-white font-bold uppercase tracking-widest mb-6">Get in Touch</h4>
+                        <p class="text-gray-400 mb-4">
+                            111/222 Bangsue<br>
+                            Bangkok, 10800
+                        </p>
+                        <p class="text-white font-bold">oceavastaff@oceava.com</p>
+                        <p class="text-white font-bold">+66 555 8888</p>
+                    </div>
+
+                </div>
+
+                <div
+                    class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600">
+                    <p>&copy; 2025 Oceava Company. All rights reserved.</p>
+
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100,
+        });
+    </script>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script id="vertexShader" type="x-shader/x-vertex">
+        varying vec3 vNormal;
+        void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    </script>
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        varying vec3 vNormal;
+        void main() {
+            float intensity = pow(0.55 - dot(vNormal, vec3(0, 0, 1.0)), 4.5);
+            // เปลี่ยนสีบรรยากาศโลกให้เข้ากับธีม (Dark Blue/Gold Tint)
+            gl_FragColor = vec4(0.1, 0.4, 0.8, 1.0) * intensity;
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // --- Configuration ---
+        const GLOBE_RADIUS = 1.35; 
+
+        // --- Data ---
+        const fishData = [
+            {
+                id: 0,
+                name: "Skipjack Tuna",
+                icon: "fa-fish",
+                lat: -4.0,
+                lon: 142.0,
+                img: "skipjack.webp",
+                desc: "Sourced from the heart of the Banda Sea, Indonesia. This region is the global epicenter for sustainable pole-and-line skipjack fishery.",
+                detailUrl: "product-skipjack.html"
+            },
+            {
+                id: 1,
+                name: "Yellowfin Tuna",
+                icon: "fa-water",
+                lat: 3.5,
+                lon: 146.5,
+                img: "yellowfin.webp",
+                desc: "Named for their bright yellow fins. Found in tropical oceans, they are a key species for both commercial and sport fishing.",
+                detailUrl: "product-yellowfin.html"
+            },
+            {
+                id: 2,
+                name: "Albacore",
+                icon: "fa-circle-dot",
+                lat: -11.0,
+                lon: 152.0,
+                img: "albacore.webp",
+                desc: "Known for their unusually long pectoral fins. They prefer cooler waters and are the source of 'white' canned tuna.",
+                detailUrl: "product-albacore.html"
+            },
+            {
+                id: 3,
+                name: "Bigeye Tuna",
+                icon: "fa-eye",
+                lat: -10.5,
+                lon: 155.0,
+                img: "bigeye.webp",
+                desc: "Deep divers with large eyes adapted for low light. They hunt in the cold depths during the day.",
+                detailUrl: "product-bigeye.html"
+            }
+        ];
+
+
+        // --- Scene Init ---
+        const canvas = document.getElementById('globe-canvas');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020b16, 0.02); // Fog สีน้ำเงินเข้ม
+
+        const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        // --- Responsive Camera Logic ---
+        function updateCameraPosition() {
+            if (window.innerWidth < 768) {
+                // Mobile: Move camera back slightly to fit globe better
+                camera.position.set(0, 0, 6.5); 
+            } else {
+                // Desktop: Default position
+                camera.position.set(250, 0, 15.2);
+            }
+        }
+        updateCameraPosition(); // Initial call
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit pixel ratio for mobile performance
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enablePan = false;
+        controls.enableZoom = false;
+        controls.minDistance = 4;
+        controls.maxDistance = 8; // Increased for mobile freedom
+        controls.autoRotate = false;
+        controls.autoRotateSpeed = 0.6;
+
+        controls.enableRotate = false;
+
+            let isDragging = false;
+            let lastX = 0;
+
+            canvas.addEventListener('pointerdown', e => {
+            isDragging = true;
+            lastX = e.clientX;
+            });
+
+            window.addEventListener('pointerup', () => {
+            isDragging = false;
+            });
+
+            window.addEventListener('pointermove', e => {
+            if (!isDragging) return;
+
+            const dx = e.clientX - lastX;
+            lastX = e.clientX;
+
+            // หมุนเฉพาะแกน Y
+            earthGroup.rotation.y += dx * 0.005;
+
+            // ถ้ากำลังมี animation ไปหาปลาอยู่ ให้ยกเลิก
+            isAnimating = false;
+            });
+
+        
+
+
+        // --- Globe ---
+        const earthGroup = new THREE.Group();
+        earthGroup.rotation.z = 0;
+        
+        
+        scene.add(earthGroup);
+
+        
+        
+
+        const textureLoader = new THREE.TextureLoader();
+        const earth = new THREE.Mesh(
+            new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64), 
+            new THREE.MeshPhongMaterial({
+                map: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'),
+                bumpMap: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-topology.png'),
+                bumpScale: 0.05,
+
+                emissive: new THREE.Color(0x222222), // ส่องสว่างออกจากตัวเองเล็กน้อย
+                emissiveIntensity: 0.5, // ปรับความแรงของแสงสว่าง (0.1 - 1.0)
+                
+                specularMap: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-water.png'),
+                specular: new THREE.Color(0x333333),
+                shininess: 12
+            })
+        );
+        earthGroup.add(earth);
+
+        // Clouds
+        const clouds = new THREE.Mesh(
+            new THREE.SphereGeometry(GLOBE_RADIUS + 0.02, 64, 64),
+            new THREE.MeshLambertMaterial({
+                map: textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png'),
+                transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+            })
+        );
+        earthGroup.add(clouds);
+
+        // Atmosphere Glow
+        const atmos = new THREE.Mesh(
+            new THREE.SphereGeometry(GLOBE_RADIUS + 0.2, 64, 64),
+            new THREE.ShaderMaterial({
+                vertexShader: document.getElementById('vertexShader').textContent,
+                fragmentShader: document.getElementById('fragmentShader').textContent,
+                blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true, depthWrite: false
+            })
+        );
+        scene.add(atmos);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x111111, 4.5);
+        scene.add(ambientLight);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+        sunLight.position.set(290, 100, 290);
+        
+        
+        scene.add(sunLight);
+        // Rim Light เป็นสีทอง (Gold)
+        const rimLight = new THREE.DirectionalLight(0xd4af37, 2.0);
+        rimLight.position.set(-350, -100, -350); // ขวา / ล่าง / หลัง
+        scene.add(rimLight);
+
+
+        // --- Markers ---
+        function latLonToVector3(lat, lon, radius) {
+            const phi = (90 - lat) * (Math.PI / 180);
+            const theta = (lon + 90) * (Math.PI / 180); // ปรับจาก +180 เป็น +90 เพื่อให้ตรงกับมาตรฐาน Three.js
+
+            const x = radius * Math.sin(phi) * Math.cos(theta);
+            const y = radius * Math.cos(phi);
+            const z = radius * Math.sin(phi) * Math.sin(theta);
+
+            return new THREE.Vector3(x, y, z);
+        }
+
+        // --- Markers (Blue Dots) ---
+        // --- Markers (Blue Dots with Glow) ---
+        const markerGroup = new THREE.Group();
+        earthGroup.add(markerGroup);
+
+        const markerMeshes = [];
+
+        fishData.forEach(fish => {
+            const marker = new THREE.Mesh(
+            new THREE.SphereGeometry(0.03, 30, 30),
+            new THREE.MeshBasicMaterial({ color: 0x00d4ff })
+            );
+
+            marker.position.copy(
+            latLonToVector3(fish.lat, fish.lon, GLOBE_RADIUS + 0.01)
+            );
+
+            // glow
+            const glow = new THREE.Mesh(
+            new THREE.SphereGeometry(0.06, 30, 30),
+            new THREE.MeshBasicMaterial({
+            color: 0x00d4ff,
+            transparent: true,
+            opacity: 0.3
+            })
+            );
+
+            marker.add(glow);
+
+            // เก็บข้อมูลสำคัญไว้
+            marker.userData = {
+            id: fish.id,
+            glowMesh: glow
+            };
+
+            markerGroup.add(marker);
+            markerMeshes.push(marker);
+        });
+
+
+        // ตัวแปรเก็บ ID ของปลาที่ถูกเลือกในปัจจุบัน
+        let selectedFishId = 0;
+
+        // --- UI Interactions ---
+        const navContainer = document.getElementById('navContainer');
+        const infoPanel = document.getElementById('infoPanel');
+        const visualPanel = document.getElementById('visualPanel'); // New Panel
+        const titleEl = document.getElementById('fishTitle');
+        const descEl = document.getElementById('fishDesc');
+        const imgEl = document.getElementById('fishImg');
+
+        // Populate Right Nav
+        fishData.forEach((fish, index) => {
+            const btn = document.createElement('div');
+            btn.className = `nav-icon`;
+            btn.innerHTML = `<i class="fas ${fish.icon}"></i>`;
+            btn.setAttribute('data-label', fish.name);
+            btn.addEventListener('click', () => selectSpecies(fish, index));
+            navContainer.appendChild(btn);
+
+            if(index === 0) {
+                setTimeout(() => {
+                selectSpecies(fish, 0);
+                }, 500); // รอให้ Loader หายไปซักพักแล้วค่อยเริ่มหมุน
+            }
+        });
+
+        function selectSpecies(fish, index) {
+            selectedFishId = fish.id; // อัปเดต ID ที่ถูกเลือก
+            // Update Nav State
+            document.querySelectorAll('.nav-icon').forEach(el => el.classList.remove('active'));
+            if(navContainer.children[index]) navContainer.children[index].classList.add('active');
+
+            
+
+            // Update Panel
+            infoPanel.classList.remove('active');
+            visualPanel.classList.remove('active'); // Reset Visual Panel
+            
+            setTimeout(() => {
+                titleEl.textContent = fish.name;
+                descEl.textContent = fish.desc;
+                imgEl.src = fish.img;
+
+                detailBtn.href = fish.detailUrl;
+                
+                infoPanel.classList.add('active');
+                
+                // Show visual panel only on desktop if desired, or keep both
+                // Checking width inside JS if we want to programmatically hide, 
+                // but CSS media query handles display:none better.
+                visualPanel.classList.add('active'); 
+            }, 300);
+
+            document.querySelectorAll('.nav-icon').forEach(el => el.classList.remove('active'));
+            if(navContainer.children[index]) navContainer.children[index].classList.add('active');
+
+            // รีเซ็ตการกระพริบของตัวอื่น (Optional)
+            markerMeshes.forEach(m => {
+            m.userData.glowMesh.scale.set(1, 1, 1);
+            m.userData.glowMesh.material.opacity = 0.6;
+            });
+
+            // Rotate Globe
+            controls.autoRotate = false;
+            rotateGlobeTo(fish.lat, fish.lon);
+        }
+
+        let targetQuaternion = new THREE.Quaternion();
+        let isAnimating = false;
+
+        // ตั้งค่าโลกเริ่มต้นให้ตรงกับปลาตัวแรก
+        const initialFish = fishData[0];
+
+        (function setInitialGlobeRotation() {
+        const phi = initialFish.lat * Math.PI / 180;
+        const theta = -initialFish.lon * Math.PI / 180;
+
+        const q = new THREE.Quaternion();
+        q.setFromEuler(new THREE.Euler(phi, theta, 0, 'YXZ'));
+
+        // รวม axial tilt
+        const qTilt = new THREE.Quaternion();
+        qTilt.setFromEuler(new THREE.Euler(0, 0, 23.5 * Math.PI / 180));
+        q.multiply(qTilt);
+
+        earthGroup.quaternion.copy(q);
+        targetQuaternion.copy(q); // sync กับ animation system
+        })();
+
+
+        function rotateGlobeTo(lat, lon) {
+            // เวกเตอร์ตำแหน่งปลาบนผิวโลก
+            const pos = latLonToVector3(lat, lon, 1).normalize();
+
+            // ทิศจากโลกไปกล้อง
+            const camDir = camera.position.clone().normalize();
+
+            // 🔒 ล็อกแกนตั้ง: ตัดค่า Y ออกทั้งสองฝั่ง
+            pos.y = 0;
+            camDir.y = 0;
+
+            pos.normalize();
+            camDir.normalize();
+
+            // หมุนเฉพาะในแนวนอน
+            const q = new THREE.Quaternion().setFromUnitVectors(pos, camDir);
+
+            targetQuaternion.copy(q);
+            isAnimating = true;
+        }
+
+
+
+        // --- Raycasting for 3D Markers ---
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        window.addEventListener('pointerdown', (event) => {
+            if(event.target !== canvas) return;
+            
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(markerGroup.children);
+            if (intersects.length > 0) {
+                const data = intersects[0].object.userData;
+                const idx = fishData.findIndex(f => f.id === data.id);
+                selectSpecies(data, idx);
+            }
+        });
+
+        // --- Animations ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseFloat(el.dataset.target.replace(/,/g, ''));
+                    let count = 0;
+                    const inc = target / 50;
+                    const timer = setInterval(() => {
+                        count += inc;
+                        if (count >= target) {
+                            count = target;
+                            clearInterval(timer);
+                        }
+                        el.textContent = Math.floor(count).toLocaleString();
+                    }, 30);
+                    observer.unobserve(el);
+                }
+            });
+        });
+        document.querySelectorAll('.stat-number').forEach(el => observer.observe(el));
+
+        // ✅ แก้ไข: เพิ่ม AOS.refresh() หลังจาก Loader หายไป
+        // ✅ แก้ไขส่วน Loader ให้สั่งเริ่มหมุนไปพิกัดแรก
+        THREE.DefaultLoadingManager.onLoad = function () {
+            const loader = document.getElementById('loader');
+            if(loader) {
+            loader.style.opacity = '0';
+            setTimeout(() => {
+            loader.style.display = 'none';
+            if(typeof AOS !== 'undefined') AOS.refresh();
+
+            // --- เริ่มหมุนไปที่ Indonesia (Skipjack) ทันทีที่โหลดเสร็จ ---
+            selectSpecies(fishData[0], 0);
+            }, 500);
+            }
+        };
+
+        /* --- ปรับปรุงส่วน animate ให้สะอาดขึ้น --- */
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = performance.now() * 0.005; 
+            
+            controls.update();
+            clouds.rotation.y += 0.0005;
+
+            // 1. จัดการ Effect กระพริบ (Pulse Effect)
+           markerMeshes.forEach(m => {
+                const glow = m.userData.glowMesh;
+
+                if (m.userData.id === selectedFishId) {
+                // pulse เฉพาะตัวที่เลือก
+                const s = 1.0 + Math.sin(time * 3) * 0.5;
+                glow.scale.set(s, s, s);
+                glow.material.opacity = 0.4 + Math.sin(time * 3) * 0.3;
+                } else {
+                // ตัวอื่นนิ่ง
+                glow.scale.set(1, 1, 1);
+                glow.material.opacity = 0.3;
+                }
+           });
+
+
+
+            // 2. การหมุนลูกโลก (Smooth Rotation)
+            if (isAnimating) {
+                earthGroup.quaternion.slerp(targetQuaternion, 0.05);
+                if (earthGroup.quaternion.angleTo(targetQuaternion) < 0.002) {
+                    isAnimating = false;
+                }
+            }
+
+            // 3. อัปเดตตำแหน่งชั้นบรรยากาศและวาดภาพ
+            atmos.position.copy(earthGroup.position);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            updateCameraPosition(); // Recalculate camera position for responsiveness
+        });
+    </script>
+
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const canvasA = document.getElementById("bgCanvas");
+        
+        if (canvasA) {
+            const sceneA = new THREE.Scene();
+
+            const cameraA = new THREE.PerspectiveCamera(
+                60,
+                window.innerWidth / 700,
+                0.1,
+                1000
+            );
+            cameraA.position.z = 50;
+            cameraA.position.y = -10; 
+
+            const rendererA = new THREE.WebGLRenderer({
+                canvas: canvasA, 
+                alpha: true
+            });
+            rendererA.setSize(window.innerWidth, 700);
+            rendererA.setPixelRatio(window.devicePixelRatio);
+
+            const geometry = new THREE.PlaneGeometry(100, 60, 50, 50);
+            const material = new THREE.MeshBasicMaterial({
+                // Grid สีทองอ่อน
+                color: 0xd4af37, 
+                wireframe: true,
+                opacity: 0.15,
+                transparent: true,
+            });
+            const plane = new THREE.Mesh(geometry, material);
+            sceneA.add(plane);
+
+            plane.rotation.x = -1.2;
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const time = Date.now() * 0.002;
+                
+                const positionAttribute = geometry.attributes.position;
+                
+                for (let i = 0; i < positionAttribute.count; i++) {
+                    const x = positionAttribute.getX(i);
+                    const y = positionAttribute.getY(i);
+                    const z = Math.sin(x / 5 + time) * 2 + Math.sin(y / 5 + time) * 2;
+                    
+                    positionAttribute.setZ(i, z);
+                }
+                
+                positionAttribute.needsUpdate = true;
+
+                rendererA.render(sceneA, cameraA);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                cameraA.aspect = window.innerWidth / 700;
+                cameraA.updateProjectionMatrix();
+                rendererA.setSize(window.innerWidth, 700);
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const video1 = document.getElementById('video1');
+            const video2 = document.getElementById('video2');
+
+            // ตั้งค่าเวลา Fade (หน่วยมิลลิวินาที) ให้ตรงกับ class duration-[4000ms]
+            const fadeDuration = 2000;
+
+            // ตัวแปรกันไม่ให้สลับซ้ำในรอบเดียวกัน
+            let isSwapping = false;
+
+            function checkTimeAndSwap(currentVideo, nextVideo) {
+                // คำนวณเวลาที่เหลือ
+                const timeRemaining = (currentVideo.duration - currentVideo.currentTime) * 1000;
+
+                // ถ้าเวลาเหลือน้อยกว่าเวลา Fade และยังไม่ได้เริ่มสลับ
+                if (timeRemaining <= fadeDuration && !isSwapping) {
+                    isSwapping = true; // ล็อกไว้ไม่ให้ทำซ้ำ
+
+                    // 1. เริ่มเล่นตัวถัดไปทันที (เตรียมภาพรอไว้)
+                    nextVideo.currentTime = 0;
+                    nextVideo.play();
+
+                    // 2. สลับความชัด (Crossfade)
+                    // ตัวถัดไปค่อยๆ ชัดขึ้น
+                    nextVideo.classList.remove('opacity-0');
+                    nextVideo.classList.add('opacity-100');
+
+                    // ตัวปัจจุบันค่อยๆ จางลง
+                    currentVideo.classList.remove('opacity-100');
+                    currentVideo.classList.add('opacity-0');
+
+                    // 3. รีเซ็ตสถานะเมื่อตัวถัดไปเล่นไปสักพัก (เพื่อให้พร้อมสลับรอบหน้า)
+                    setTimeout(() => {
+                        isSwapping = false;
+                        // สั่งหยุดตัวเก่าเพื่อประหยัดทรัพยากร (หลังจาก Fade จบแล้ว)
+                        currentVideo.pause();
+                    }, fadeDuration + 500);
+                }
+            }
+
+            // คอยเช็คเวลาตลอดขณะเล่น
+            video1.addEventListener('timeupdate', () => {
+                // เช็คเฉพาะตอนที่ Video 1 กำลังโชว์อยู่ (opacity-100)
+                if (video1.classList.contains('opacity-100')) {
+                    checkTimeAndSwap(video1, video2);
+                }
+            });
+
+            video2.addEventListener('timeupdate', () => {
+                // เช็คเฉพาะตอนที่ Video 2 กำลังโชว์อยู่
+                if (video2.classList.contains('opacity-100')) {
+                    checkTimeAndSwap(video2, video1);
+                }
+            });
+
+            // เริ่มต้น: เล่น video1
+            video2.pause();
+            video1.play();
+        });
+    </script>
+
+    <script>
+        // Mobile Menu Toggle Logic
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = menuBtn.querySelector('i');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+
+            // เปลี่ยนไอคอนจาก ขีด (bars) เป็น กากบาท (times)
+            if (mobileMenu.classList.contains('hidden')) {
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            } else {
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+            }
+        });
+    </script>
+
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                AOS.refresh();
+            }, 1000); // สั่งคำนวณตำแหน่ง Animation ใหม่หลังจากโหลดเสร็จ 1 วินาที
+        });
+    </script>
+
+    <div id="mapModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+
+        <!-- Outer Gold-Blue Frame -->
+        <div
+            class="p-[2px] rounded-2xl bg-gradient-to-br from-[#0ea5e9] via-[#38bdf8] to-[#f5c77a] shadow-[0_0_40px_rgba(56,189,248,0.25)]">
+
+            <!-- Inner Panel -->
+            <div
+                class="relative w-[90vw] max-w-4xl h-[70vh] bg-[#030d17] rounded-2xl overflow-hidden border border-white/10">
+
+                <!-- Header Bar -->
+                <div
+                    class="absolute top-0 left-0 w-full h-12 flex items-center justify-between px-4 bg-gradient-to-r from-[#030d17]/90 to-[#0b1f33]/90 backdrop-blur border-b border-white/10 z-10">
+                    <span class="text-xs uppercase tracking-widest text-[#f5c77a]">
+                        Location Map
+                    </span>
+                    <button onclick="closeMapModal()"
+                        class="text-white/70 hover:text-[#f5c77a] text-xs uppercase tracking-widest">
+                        Close
+                    </button>
+                </div>
+
+                <!-- Map -->
+                <iframe src="https://www.google.com/maps?q=Thailand&output=embed" class="w-full h-full border-0 pt-12">
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function openMapModal() {
+            document.getElementById('mapModal').classList.remove('hidden');
+            document.getElementById('mapModal').classList.add('flex');
+        }
+
+        function closeMapModal() {
+            const modal = document.getElementById('mapModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+
+
+
+</body>
+
+</html>

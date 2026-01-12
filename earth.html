@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indonesian Tuna Sourcing Origins</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #020b16;
+            overflow-x: hidden;
+            font-family: sans-serif;
+        }
+
+        #hero-section {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #globe-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            outline: none;
+        }
+
+        #ui-overlay {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .main-center-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pointer-events-auto {
+            pointer-events: auto;
+        }
+
+        .text-gold-gradient {
+            background: linear-gradient(to right, #d4af37, #f2d472);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: rgba(2, 11, 22, 0.7);
+            backdrop-filter: blur(15px);
+            border-left: 3px solid #00d4ff;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .info-panel.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Right Stack */
+        .right-ui-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .visual-panel {
+            width: 280px;
+            height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .visual-panel.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Navigation Sidebar */
+        .nav-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .nav-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            items-center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-icon:hover,
+        .nav-icon.active {
+            background: #00d4ff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .nav-icon::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 60px;
+            background: #00d4ff;
+            color: black;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        .nav-icon:hover::after {
+            opacity: 1;
+            transform: translateX(-5px);
+        }
+
+        .text-ocean-accent {
+            color: #00d4ff;
+        }
+
+        .bg-ocean-accent {
+            background: #00d4ff;
+        }
+
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #020b16;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="w-12 h-12 border-4 border-ocean-accent border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="text-white tracking-widest text-xs uppercase">Initializing Archipelago Data...</p>
+    </div>
+
+    <div id="hero-section">
+        <canvas id="globe-canvas"></canvas>
+
+        <div id="ui-overlay">
+            <div class="main-center-layout">
+
+                <div class="title-area pointer-events-auto" data-aos="fade-down">
+                    <div class="flex items-center gap-3 text-white text-sm font-bold tracking-widest mb-2">
+                        <i class="fas fa-anchor text-ocean-accent"></i> INDONESIAN ORIGINS
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-sans leading-tight text-gold-gradient mb-2">
+                        Sourcing <span class="text-white">Excellence</span>
+                    </h1>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-end justify-between mb-12 gap-8">
+
+                    <div class="info-panel pointer-events-auto" id="infoPanel">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="h-px w-8 bg-ocean-accent"></span>
+                            <span class="text-xs text-ocean-accent uppercase tracking-widest"
+                                id="fishScientific">Scientific Name</span>
+                        </div>
+                        <h2 class="text-3xl font-sans text-white mb-2 leading-none" id="fishTitle">Loading...</h2>
+                        <p class="text-xs text-ocean-accent font-bold mb-4" id="fishRegion"></p>
+                        <p class="text-sm text-gray-300 font-light leading-relaxed mb-6" id="fishDesc"></p>
+
+                        <div class="flex gap-3">
+                            <button
+                                class="flex-1 py-3 rounded border border-white/20 text-white hover:bg-white/10 text-[10px] uppercase tracking-wider transition">Sourcing
+                                Specs</button>
+                            <button
+                                class="flex-1 py-3 rounded bg-ocean-accent text-black hover:bg-white text-[10px] uppercase tracking-wider font-bold transition">Traceability</button>
+                        </div>
+                    </div>
+
+                    <div class="right-ui-stack pointer-events-auto">
+                        <div class="visual-panel" id="visualPanel">
+                            <img id="fishImg" class="w-full h-full object-cover" src="" alt="Tuna">
+                        </div>
+                        <div class="nav-sidebar" id="navContainer"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script id="vertexShader" type="x-shader/x-vertex">
+        varying vec3 vNormal;
+        void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    </script>
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        varying vec3 vNormal;
+        void main() {
+            float intensity = pow(0.6 - dot(vNormal, vec3(0, 0, 1.0)), 2.0);
+            gl_FragColor = vec4(0.0, 0.83, 1.0, 1.0) * intensity;
+        }
+    </script>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // --- Configuration ---
+        const GLOBE_RADIUS = 1.35; 
+
+        const fishData = [
+            { 
+                id: 1, name: "Skipjack Tuna", scientific: "Katsuwonus pelamis", 
+                lat: 80.0, lon: 129.0, region: "Banda Sea (WPP 714)",
+                icon: "fa-fish", img: "https://images.unsplash.com/photo-1544551763-47a0159f9234?auto=format&fit=crop&w=800",
+                desc: "The heartbeat of Indonesia's tuna industry. Sourced from the eastern archipelago using eco-friendly pole-and-line methods."
+            },
+            { 
+                id: 2, name: "Yellowfin Tuna", scientific: "Thunnus albacares",
+                lat: 3.5, lon: 125.5, region: "Sulawesi Sea (WPP 713)",
+                icon: "fa-fish-fins", img: "https://images.unsplash.com/photo-1534123206705-0908865c36af?auto=format&fit=crop&w=800",
+                desc: "Premium sashimi-grade quality. Harvested from the deep, nutrient-rich currents between Sulawesi and the Pacific."
+            },
+            { 
+                id: 3, name: "Bigeye Tuna", scientific: "Thunnus obesus",
+                lat: -9.5, lon: 115.0, region: "Indian Ocean (WPP 573)",
+                icon: "fa-eye", img: "https://images.unsplash.com/photo-1629806128351-f3ec06462816?auto=format&fit=crop&w=800",
+                desc: "Valued for its high fat content. Found in the cold upwelling zones south of Bali and Java, perfect for luxury exports."
+            },
+            { 
+                id: 4, name: "Albacore Tuna", scientific: "Thunnus alalunga",
+                lat: -12.0, lon: 105.0, region: "Deep Indian Ocean",
+                icon: "fa-water", img: "https://images.unsplash.com/photo-1516684669134-de6f7c473a2a?auto=format&fit=crop&w=800",
+                desc: "The 'White Meat' tuna. Predominantly found in the cooler, deeper offshore currents of the South Indian Ocean."
+            }
+        ];
+
+        // --- Scene Init ---
+        const canvas = document.getElementById('globe-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.enableZoom = false;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+
+        // --- Globe ---
+        const earthGroup = new THREE.Group();
+        scene.add(earthGroup);
+
+        const textureLoader = new THREE.TextureLoader();
+        const earth = new THREE.Mesh(
+            new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64), 
+            new THREE.MeshPhongMaterial({
+                map: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'),
+                bumpMap: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-topology.png'),
+                bumpScale: 0.05,
+                specularMap: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-water.png'),
+                specular: new THREE.Color(0x222222),
+                shininess: 5
+            })
+        );
+        earthGroup.add(earth);
+
+        // Atmosphere
+        const atmos = new THREE.Mesh(
+            new THREE.SphereGeometry(GLOBE_RADIUS * 1.2, 64, 64),
+            new THREE.ShaderMaterial({
+                vertexShader: document.getElementById('vertexShader').textContent,
+                fragmentShader: document.getElementById('fragmentShader').textContent,
+                blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true
+            })
+        );
+        scene.add(atmos);
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const sunLight = new THREE.DirectionalLight(0xffffff, 2);
+        sunLight.position.set(-5, 3, 5);
+        scene.add(sunLight);
+
+        // --- Markers ---
+        function latLonToVector3(lat, lon, radius) {
+            const phi = (90 - lat) * (Math.PI / 180);
+            const theta = (lon + 180) * (Math.PI / 180);
+            return new THREE.Vector3(
+                -(radius * Math.sin(phi) * Math.cos(theta)),
+                radius * Math.cos(phi),
+                radius * Math.sin(phi) * Math.sin(theta)
+            );
+        }
+
+        const markerGroup = new THREE.Group();
+        earthGroup.add(markerGroup);
+
+        fishData.forEach(fish => {
+            const marker = new THREE.Mesh(
+                new THREE.SphereGeometry(0.02, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x00d4ff })
+            );
+            const pos = latLonToVector3(fish.lat, fish.lon, GLOBE_RADIUS + 0.01);
+            marker.position.copy(pos);
+            
+            // Glow effect for marker
+            const glow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.04, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.3 })
+            );
+            marker.add(glow);
+            markerGroup.add(marker);
+        });
+
+        // --- Logic ---
+        const navContainer = document.getElementById('navContainer');
+        let targetQuaternion = new THREE.Quaternion();
+        let isAnimating = false;
+
+        fishData.forEach((fish, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'nav-icon';
+            btn.setAttribute('data-label', fish.name);
+            btn.innerHTML = `<i class="fas ${fish.icon}"></i>`;
+            btn.onclick = () => selectSpecies(fish, idx);
+            navContainer.appendChild(btn);
+        });
+
+        function selectSpecies(fish, index) {
+            document.querySelectorAll('.nav-icon').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+
+            // Update UI with English content
+            const infoPanel = document.getElementById('infoPanel');
+            const visualPanel = document.getElementById('visualPanel');
+            
+            infoPanel.classList.remove('active');
+            visualPanel.classList.remove('active');
+
+            setTimeout(() => {
+                document.getElementById('fishTitle').textContent = fish.name;
+                document.getElementById('fishScientific').textContent = fish.scientific;
+                document.getElementById('fishRegion').textContent = fish.region;
+                document.getElementById('fishDesc').textContent = fish.desc;
+                document.getElementById('fishImg').src = fish.img;
+                
+                infoPanel.classList.add('active');
+                visualPanel.classList.add('active');
+            }, 300);
+
+            // Rotate Globe to Center on Marker
+            rotateTo(fish.lat, fish.lon);
+        }
+
+        function rotateTo(lat, lon) {
+            controls.autoRotate = false;
+            isAnimating = true;
+
+            const phi = lat * (Math.PI / 180);
+            const theta = -lon * (Math.PI / 180);
+
+            targetQuaternion.setFromEuler(new THREE.Euler(phi, theta, 0, 'YXZ'));
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            if (isAnimating) {
+                earthGroup.quaternion.slerp(targetQuaternion, 0.08);
+                if (earthGroup.quaternion.angleTo(targetQuaternion) < 0.005) {
+                    isAnimating = false;
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Init
+        window.addEventListener('load', () => {
+            AOS.init({ duration: 1000, once: true });
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                selectSpecies(fishData[0], 0);
+            }, 500);
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+
+</html>
